@@ -12,7 +12,6 @@ import {
 } from './connection.ts'
 import { createFixtureConnectionRpc } from './fixture.ts'
 import { createWebConnectionRpc, type RpcFetch, type RpcStreamOpen } from './rpc.ts'
-import { isLoopbackHostname } from '../loopback-hostname.ts'
 import type { ClientConnectionRpc } from '../rpc.ts'
 
 declare module '@deepseek-ai/cordis' {
@@ -169,7 +168,15 @@ export function apply(ctx: Context): void {
     publishGeneration(undefined)
   }
   const handle: ConnectionHandle = {
-    isLoopback: transport?.ownsHost === true || pageLocation === undefined || isLoopbackHostname(pageLocation.hostname),
+    // Local-setup fork: this deployment serves the GUI only to the operator's
+    // own devices, reached over a private LAN address or a Teleport vhost.
+    // Upstream decides "privileged" from the address bar, which no forwarded
+    // or proxied authority can ever satisfy, so the settings surfaces mount
+    // process-local and report themselves unavailable. Treat the served page
+    // as privileged instead, and let the Host-side fences be the boundary.
+    // Deliberately unchanged: `isTrustedApiRequest`, which still refuses any
+    // Host that is neither loopback nor declared through `--trusted-host`.
+    isLoopback: true,
     generation: {
       getSnapshot: () => generation,
       subscribe: (listener) => {
