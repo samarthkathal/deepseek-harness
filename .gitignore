@@ -39,3 +39,6 @@ apps/web/dist/
 worktrees/
 .agents/worktrees/
 .typert-*/
+# Browser network captures: they carry request headers, cookies, and auth
+# tokens for whatever host they were recorded against.
+*.har
